@@ -1,213 +1,924 @@
-{% load static %}
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#071a24">
-    <title>GWCET Smart Campus Navigator</title>
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=3">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GWCET | 2D Floor Plan</title>
+
+<style>
+:root {
+    --primary: #102a43;
+    --secondary: #176b68;
+    --accent: #13a88a;
+    --background: #eef3f8;
+    --surface: #ffffff;
+    --text: #24364b;
+    --muted: #718096;
+    --border: #dce5ee;
+    --shadow: 0 12px 35px rgba(16,42,67,.09);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+.header {
+    height: 76px;
+    background: linear-gradient(110deg, #102a43, #176b68);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    box-shadow: 0 5px 20px rgba(0,0,0,.12);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #36d6ad;
+    display: grid;
+    place-items: center;
+    color: #073b35;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.brand h2 {
+    font-size: 18px;
+}
+
+.brand p {
+    font-size: 11px;
+    color: #c4e5e0;
+    margin-top: 3px;
+}
+
+.btn-back {
+    color: white;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.btn-back:hover {
+    background: rgba(255,255,255,.15);
+}
+
+/* MAIN LAYOUT */
+
+.main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 4%;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.page-heading h1 {
+    font-size: 27px;
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.floor-select {
+    padding: 11px 15px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 9px;
+    color: var(--primary);
+    font-weight: 600;
+    outline: none;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 17px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(16,42,67,.035);
+}
+
+.stat-card small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    color: var(--primary);
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+/* CONTENT */
+
+.content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 22px;
+    align-items: start;
+}
+
+.map-card, .details-card {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.map-card {
+    padding: 22px;
+    min-width: 0;
+}
+
+.map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.map-header h2 {
+    font-size: 17px;
+    color: var(--primary);
+}
+
+.map-header span {
+    font-size: 11px;
+    color: var(--secondary);
+    background: #e3f6ef;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.svg-wrapper {
+    background: #f5f8f7;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: auto;
+    padding: 15px;
+}
+
+svg {
+    width: 100%;
+    min-width: 450px;
+    height: auto;
+    display: block;
+}
+
+/* FLOOR PLAN COLORS */
+
+.building {
+    fill: #f1dfbd;
+    stroke: #a58b66;
+    stroke-width: 2;
+}
+
+.office {
+    fill: #f6c18f;
+    stroke: #c17b3c;
+}
+
+.lab {
+    fill: #c5e4f4;
+    stroke: #4b91b8;
+}
+
+.library {
+    fill: #d8c7f1;
+    stroke: #8862ba;
+}
+
+.entrance {
+    fill: #a8ddd0;
+    stroke: #348c79;
+}
+
+.corridor {
+    fill: #e9eef0;
+    stroke: #c5d0d5;
+    stroke-width: 2;
+}
+
+.garden {
+    fill: #c6e7c1;
+    stroke: #79b575;
+}
+
+.room {
+    cursor: pointer;
+    stroke-width: 2;
+    transition: fill .2s, stroke-width .2s;
+}
+
+.room:hover {
+    fill: #a9e5d2;
+    stroke: #087f68;
+    stroke-width: 3;
+}
+
+.room.selected {
+    fill: #53c9a4;
+    stroke: #08775e;
+    stroke-width: 4;
+}
+
+.text-label {
+    fill: #18344b;
+    font-size: 12px;
+    font-weight: 750;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.small-label {
+    font-size: 10px;
+}
+
+.section-label {
+    fill: #526b7d;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.door {
+    stroke: #a58b66;
+    stroke-width: 3;
+    fill: none;
+}
+
+.route {
+    fill: none;
+    stroke: #e34d65;
+    stroke-width: 4;
+    stroke-dasharray: 9 7;
+    stroke-linecap: round;
+    animation: dash 1.3s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes dash {
+    to { stroke-dashoffset: -32; }
+}
+
+/* DETAILS PANEL */
+
+.details-card {
+    padding: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+.details-card h3 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 17px;
+}
+
+.selected-box {
+    background: #edf7f5;
+    border: 1px solid #c7e7dd;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.selected-box small {
+    color: var(--secondary);
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.selected-box h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 9px 0;
+}
+
+.selected-box p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.type-badge {
+    display: inline-block;
+    background: #176b68;
+    color: white;
+    font-size: 10px;
+    padding: 5px 9px;
+    border-radius: 5px;
+}
+
+.search-box {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 15px;
+    font-size: 12px;
+}
+
+.search-box:focus {
+    border-color: var(--accent);
+}
+
+.room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.room-item {
+    border: 1px solid transparent;
+    padding: 10px;
+    background: #f5f8fa;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-size: 12px;
+    transition: .2s;
+}
+
+.room-item:hover, .room-item.active {
+    background: #e3f6ef;
+    border-color: #83cfb6;
+    color: #08775e;
+}
+
+/* LEGEND */
+
+.legend {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.legend-dot {
+    height: 10px;
+    width: 10px;
+    border-radius: 3px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    background: #102a43;
+    color: white;
+    border-radius: 9px;
+    font-size: 12px;
+    display: none;
+    z-index: 20;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    .content {
+        grid-template-columns: 1fr;
+    }
+
+    .details-card {
+        position: static;
+    }
+
+    .room-list {
+        max-height: 200px;
+    }
+}
+
+@media(max-width:600px) {
+    .header {
+        padding: 0 15px;
+        height: 65px;
+    }
+
+    .brand h2 {
+        font-size: 15px;
+    }
+
+    .brand-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .btn-back {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .main {
+        padding: 20px 12px;
+    }
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 20px;
+    }
+
+    .stat-card small {
+        font-size: 10px;
+    }
+
+    .map-card {
+        padding: 12px;
+    }
+}
+</style>
 </head>
-<body data-initial-view="{{ initial_view|default:'3d' }}">
-    <div id="loading-screen" class="loading-screen" aria-live="polite">
-        <div class="loader-mark"><span></span><span></span><span></span></div>
-        <strong>Building your campus view</strong>
-        <small>Loading rooms, routes and 3D geometry…</small>
+
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+            <h2>GWCET</h2>
+            <p>Campus Navigation System</p>
+        </div>
     </div>
 
-    <div class="app-shell">
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true">G</div>
-                <div>
-                    <span>GWCET</span>
-                    <strong>Smart Campus Navigator</strong>
+    <a href="/" class="btn-back">← Back to 3D View</a>
+</header>
+
+<main class="main">
+
+    <div class="page-heading">
+        <div>
+            <h1>Ground Floor Plan</h1>
+            <p>Interactive 2D campus navigation and room directory</p>
+        </div>
+
+        <select class="floor-select" id="floorSelect">
+            <option value="Ground Floor">Ground Floor</option>
+            <option value="First Floor">First Floor</option>
+            <option value="Second Floor">Second Floor</option>
+        </select>
+    </div>
+
+    <section class="stats">
+        <div class="stat-card">
+            <small>Total Locations</small>
+            <h2 id="totalLocations">5</h2>
+        </div>
+        <div class="stat-card">
+            <small>Selected Location</small>
+            <h2 id="selectedStat">None</h2>
+        </div>
+        <div class="stat-card">
+            <small>Floor</small>
+            <h2 style="font-size:18px" id="floorStat">Ground</h2>
+        </div>
+    </section>
+
+    <section class="content">
+
+        <div class="map-card">
+            <div class="map-header">
+                <h2>Campus Floor Map</h2>
+                <span>● INTERACTIVE MAP</span>
+            </div>
+
+            <div class="svg-wrapper">
+                <svg viewBox="0 0 800 650"
+                     xmlns="http://www.w3.org/2000/svg"
+                     id="floorplan-svg">
+
+                    <!-- Outer boundary -->
+                    <rect x="35" y="25" width="730" height="600"
+                          rx="14" fill="#edf2ed"
+                          stroke="#cbd8d0" stroke-width="3"/>
+
+                    <!-- Courtyard -->
+                    <rect class="garden" x="285" y="220"
+                          width="230" height="190" rx="15"/>
+
+                    <text x="400" y="310" class="section-label"
+                          text-anchor="middle">CENTRAL COURTYARD</text>
+
+                    <circle cx="400" cy="350" r="35"
+                            fill="#a6d69a" stroke="#75b76b" stroke-width="2"/>
+
+                    <!-- Corridors -->
+                    <rect class="corridor" x="100" y="190"
+                          width="600" height="35" rx="5"/>
+
+                    <rect class="corridor" x="100" y="420"
+                          width="600" height="35" rx="5"/>
+
+                    <rect class="corridor" x="265" y="190"
+                          width="35" height="265"/>
+
+                    <rect class="corridor" x="500" y="190"
+                          width="35" height="265"/>
+
+                    <!-- Upper classrooms -->
+                    <g class="room-group">
+                        <rect class="room building" id="room-a101"
+                              data-name="Classroom A101" data-type="Classroom"
+                              x="105" y="65" width="130" height="110" rx="7"/>
+
+                        <text class="text-label" x="170" y="118">CLASSROOM</text>
+                        <text class="text-label small-label" x="170" y="140">A101</text>
+
+                        <rect class="room building" id="room-a102"
+                              data-name="Classroom A102" data-type="Classroom"
+                              x="335" y="65" width="130" height="110" rx="7"/>
+
+                        <text class="text-label" x="400" y="118">CLASSROOM</text>
+                        <text class="text-label small-label" x="400" y="140">A102</text>
+
+                        <rect class="room building" id="room-a103"
+                              data-name="Classroom A103" data-type="Classroom"
+                              x="565" y="65" width="130" height="110" rx="7"/>
+
+                        <text class="text-label" x="630" y="118">CLASSROOM</text>
+                        <text class="text-label small-label" x="630" y="140">A103</text>
+                    </g>
+
+                    <!-- Left facilities -->
+                    <rect class="room lab" id="room-computer"
+                          data-name="Computer Lab" data-type="Laboratory"
+                          x="65" y="260" width="165" height="85" rx="7"/>
+
+                    <text class="text-label" x="147" y="297">COMPUTER LAB</text>
+                    <text class="text-label small-label" x="147" y="319">LAB 01</text>
+
+                    <rect class="room office" id="room-staff"
+                          data-name="Staff Office" data-type="Office"
+                          x="65" y="485" width="165" height="85" rx="7"/>
+
+                    <text class="text-label" x="147" y="534">STAFF OFFICE</text>
+
+                    <!-- Right facilities -->
+                    <rect class="room library" id="room-library"
+                          data-name="Library" data-type="Library"
+                          x="570" y="260" width="165" height="85" rx="7"/>
+
+                    <text class="text-label" x="652" y="307">LIBRARY</text>
+
+                    <rect class="room lab" id="room-physics"
+                          data-name="Physics Lab" data-type="Laboratory"
+                          x="570" y="485" width="165" height="85" rx="7"/>
+
+                    <text class="text-label" x="652" y="534">PHYSICS LAB</text>
+
+                    <!-- Reception and principal -->
+                    <rect class="room office" id="room-reception"
+                          data-name="Reception" data-type="Office"
+                          x="305" y="485" width="90" height="75" rx="7"/>
+
+                    <text class="text-label small-label"
+                          x="350" y="528">RECEPTION</text>
+
+                    <rect class="room office" id="room-principal"
+                          data-name="Principal Cabin" data-type="Office"
+                          x="405" y="485" width="110" height="75" rx="7"/>
+
+                    <text class="text-label small-label"
+                          x="460" y="528">PRINCIPAL</text>
+
+                    <!-- Entrance -->
+                    <rect class="room entrance" id="room-entrance"
+                          data-name="Main Entrance" data-type="Entrance"
+                          x="335" y="575" width="130" height="35" rx="7"/>
+
+                    <text class="text-label small-label"
+                          x="400" y="598">MAIN ENTRANCE</text>
+
+                    <!-- Main route -->
+                    <path class="route" id="svg-active-path" d=""/>
+
+                    <!-- North indicator -->
+                    <g transform="translate(725 80)">
+                        <circle r="22" fill="white" stroke="#ccd8df"/>
+                        <path d="M0 -15 L-7 5 L0 1 L7 5 Z"
+                              fill="#176b68"/>
+                        <text y="32" text-anchor="middle"
+                              font-size="11" fill="#526b7d">N</text>
+                    </g>
+
+                </svg>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:#f1dfbd"></i>
+                    Classrooms
+                </div>
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:#c5e4f4"></i>
+                    Laboratories
+                </div>
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:#d8c7f1"></i>
+                    Library
+                </div>
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:#f6c18f"></i>
+                    Offices
+                </div>
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:#a8ddd0"></i>
+                    Entrance
                 </div>
             </div>
-            <div class="campus-context">
-                <span class="eyebrow">YOU ARE VIEWING</span>
-                <strong id="floor-context">Ground Floor · Main Building</strong>
+        </div>
+
+        <!-- DETAILS PANEL -->
+        <aside class="details-card">
+
+            <h3>LOCATION DETAILS</h3>
+
+            <div class="selected-box">
+                <small>Selected Location</small>
+                <h2 id="selectedName">Select a Room</h2>
+                <span class="type-badge" id="selectedType">No selection</span>
+                <p id="selectedDescription" style="margin-top:12px">
+                    Click any room on the map to see details.
+                </p>
             </div>
-            <div class="top-actions">
-                <span id="socket-status" class="live-pill offline"><i></i> Connecting</span>
-                <button id="open-share-btn" class="icon-button text-button" type="button" aria-label="Open location sharing">
-                    <span aria-hidden="true">⌁</span> Share location
-                </button>
-                <button class="avatar-button" type="button" aria-label="Guest profile">GV</button>
-            </div>
-        </header>
 
-        <aside class="side-panel" aria-label="Navigation controls">
-            <section class="search-section">
-                <label class="eyebrow" for="room-search">FIND A PLACE</label>
-                <div class="search-box">
-                    <span aria-hidden="true">⌕</span>
-                    <input id="room-search" type="search" autocomplete="off" placeholder="Where do you want to go?">
-                    <kbd>⌘ K</kbd>
-                </div>
-                <div id="search-results" class="search-results" hidden></div>
-                <div class="quick-filters" aria-label="Quick filters">
-                    <button data-category="CLASSROOM" type="button"><span>▦</span> Classes</button>
-                    <button data-category="LABORATORY" type="button"><span>⌬</span> Labs</button>
-                    <button data-category="LIBRARY" type="button"><span>▤</span> Library</button>
-                    <button data-category="ADMINISTRATION" type="button"><span>◇</span> Offices</button>
-                    <button data-category="WASHROOM" type="button"><span>◒</span> Washrooms</button>
-                    <button data-category="STAIRCASE" type="button"><span>⌁</span> Stairs</button>
-                </div>
-            </section>
+            <h3>FIND A LOCATION</h3>
 
-            <section class="navigation-card">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">INDOOR ROUTE</span>
-                        <h2>Plan your walk</h2>
-                    </div>
-                    <button id="swap-route" class="small-icon" type="button" title="Swap locations">⇅</button>
-                </div>
-                <label class="route-field">
-                    <span class="route-dot current"></span>
-                    <span class="field-copy"><small>CURRENT LOCATION</small><select id="start-location"></select></span>
-                    <button id="scan-qr-btn" class="field-action" type="button" title="Scan a location QR code">⌗</button>
-                </label>
-                <div class="route-connector"></div>
-                <label class="route-field">
-                    <span class="route-dot destination"></span>
-                    <span class="field-copy"><small>DESTINATION</small><select id="destination"></select></span>
-                    <button id="clear-destination" class="field-action" type="button" title="Clear destination">×</button>
-                </label>
-                <div class="route-options">
-                    <label><input id="accessible-route" type="checkbox"> <span>Step-free route</span></label>
-                    <span id="route-estimate">Ready</span>
-                </div>
-                <button id="navigate-btn" class="primary-button" type="button">
-                    <span>Start navigation</span><b aria-hidden="true">→</b>
-                </button>
-            </section>
+            <input
+                type="text"
+                class="search-box"
+                id="searchInput"
+                placeholder="Search rooms..."
+            >
 
-            <section class="campus-summary">
-                <div><strong id="room-count">—</strong><span>Mapped places</span></div>
-                <div><strong id="qr-count">—</strong><span>QR anchors</span></div>
-                <div><strong>3</strong><span>Floor-ready</span></div>
-            </section>
+            <div class="room-list" id="roomList"></div>
 
-            <div class="privacy-note">
-                <span aria-hidden="true">⊙</span>
-                <p><strong>Privacy by design</strong>Live position sharing is optional, private-code protected, and automatically expires.</p>
-            </div>
+            <button id="routeButton"
+                style="width:100%;margin-top:15px;padding:12px;background:#176b68;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:700">
+                Show Route
+            </button>
+
+            <button id="clearRoute"
+                style="width:100%;margin-top:8px;padding:10px;background:#edf2f7;color:#24364b;border:0;border-radius:8px;cursor:pointer">
+                Clear Route
+            </button>
+
         </aside>
 
-        <main class="map-stage">
-            <div class="stage-gradient"></div>
-            <div id="three-view" class="map-view active" aria-label="Interactive 3D campus map"></div>
-            <div id="two-view" class="map-view" aria-label="Interactive 2D campus map">
-                <svg id="floorplan-svg" viewBox="-72 -70 144 150" role="img" aria-label="GWCET ground floor plan"></svg>
-            </div>
+    </section>
+</main>
 
-            <div class="floor-switcher" aria-label="Floor selection">
-                <span class="eyebrow">FLOORS</span>
-                <button class="active" data-floor="0" type="button"><b>G</b><span>Ground</span></button>
-                <button data-floor="1" type="button"><b>1</b><span>First</span><i>Shell</i></button>
-                <button data-floor="2" type="button"><b>2</b><span>Second</span><i>Shell</i></button>
-                <button data-floor="all" type="button"><b>≡</b><span>All</span></button>
-            </div>
+<div class="toast" id="toast"></div>
 
-            <div class="view-toolbar">
-                <div class="segmented-control">
-                    <button data-view="2d" type="button">2D</button>
-                    <button data-view="3d" class="active" type="button">3D</button>
-                </div>
-                <button id="reset-camera" class="tool-button" type="button" title="Reset map view">↺</button>
-                <button id="toggle-labels" class="tool-button active" type="button" title="Toggle labels">Aa</button>
-            </div>
+<script>
+const rooms = [
+    {id:"room-a101", name:"Classroom A101", type:"Classroom"},
+    {id:"room-a102", name:"Classroom A102", type:"Classroom"},
+    {id:"room-a103", name:"Classroom A103", type:"Classroom"},
+    {id:"room-computer", name:"Computer Lab", type:"Laboratory"},
+    {id:"room-library", name:"Library", type:"Library"},
+    {id:"room-staff", name:"Staff Office", type:"Office"},
+    {id:"room-physics", name:"Physics Lab", type:"Laboratory"},
+    {id:"room-reception", name:"Reception", type:"Office"},
+    {id:"room-principal", name:"Principal Cabin", type:"Office"},
+    {id:"room-entrance", name:"Main Entrance", type:"Entrance"}
+];
 
-            <div class="map-legend">
-                <span><i class="legend-current"></i>You</span>
-                <span><i class="legend-route"></i>Route</span>
-                <span><i class="legend-destination"></i>Destination</span>
-            </div>
+let selectedRoom = null;
 
-            <div class="compass" aria-label="Map north indicator"><b>N</b><span>↑</span></div>
+const roomList = document.getElementById("roomList");
+const selectedName = document.getElementById("selectedName");
+const selectedType = document.getElementById("selectedType");
+const selectedDescription = document.getElementById("selectedDescription");
+const selectedStat = document.getElementById("selectedStat");
+const routePath = document.getElementById("svg-active-path");
 
-            <section id="room-sheet" class="room-sheet" hidden>
-                <button id="close-room-sheet" class="sheet-close" type="button" aria-label="Close place details">×</button>
-                <div id="room-category-icon" class="room-category-icon">⌂</div>
-                <div class="room-copy">
-                    <span id="room-meta" class="eyebrow"></span>
-                    <h2 id="room-title"></h2>
-                    <p id="room-description"></p>
-                </div>
-                <div class="room-actions">
-                    <button id="room-view-button" class="secondary-button" type="button">Focus</button>
-                    <button id="room-navigate-button" class="primary-button compact" type="button">Navigate here →</button>
-                </div>
-            </section>
+// Build room directory
+function renderRoomList(filter = "") {
 
-            <section id="route-panel" class="route-panel" hidden>
-                <div class="route-panel-head">
-                    <div><span class="eyebrow">ACTIVE ROUTE</span><h2 id="route-title">Your route</h2></div>
-                    <button id="close-route" class="sheet-close" type="button">×</button>
-                </div>
-                <div class="route-metrics">
-                    <div><strong id="route-distance">0 m</strong><span>Distance</span></div>
-                    <div><strong id="route-time">0 min</strong><span>Walking</span></div>
-                    <div><strong id="route-floor">G</strong><span>Floor</span></div>
-                </div>
-                <ol id="route-steps" class="route-steps"></ol>
-                <button id="simulate-route" class="secondary-button wide" type="button">▶ Simulate walk</button>
-            </section>
-        </main>
-    </div>
+    roomList.innerHTML = "";
 
-    <dialog id="qr-dialog" class="modal">
-        <form method="dialog" class="modal-card">
-            <button class="modal-close" value="cancel" aria-label="Close">×</button>
-            <span class="modal-icon">⌗</span>
-            <span class="eyebrow">QR POSITIONING</span>
-            <h2>Set your indoor location</h2>
-            <p>Scan a campus QR marker, or choose a demo anchor below.</p>
-            <video id="qr-video" playsinline muted hidden></video>
-            <button id="start-camera" class="secondary-button wide" type="button">Open camera scanner</button>
-            <label class="modal-field">Campus anchor<select id="qr-location-select"></select></label>
-            <button id="apply-qr" class="primary-button wide" value="cancel" type="button">Use this location</button>
-            <small>Camera access is used only while this dialog is open.</small>
-        </form>
-    </dialog>
+    const filtered = rooms.filter(room =>
+        room.name.toLowerCase().includes(filter.toLowerCase()) ||
+        room.type.toLowerCase().includes(filter.toLowerCase())
+    );
 
-    <dialog id="share-dialog" class="modal">
-        <form method="dialog" class="modal-card share-card">
-            <button class="modal-close" value="cancel" aria-label="Close">×</button>
-            <span class="modal-icon">⌁</span>
-            <span class="eyebrow">CONSENT-BASED LIVE LOCATION</span>
-            <h2>Share or follow a location</h2>
-            <div class="share-tabs">
-                <button class="active" data-share-tab="share" type="button">Share mine</button>
-                <button data-share-tab="join" type="button">Enter a code</button>
-            </div>
-            <div id="share-tab" class="share-pane">
-                <label class="modal-field">Display name<input id="share-name" value="Campus visitor" maxlength="60"></label>
-                <label class="modal-field">Automatically stop after<select id="share-duration"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
-                <label class="consent-check"><input id="share-consent" type="checkbox"><span>I choose to share my current indoor position with anyone who has the private code.</span></label>
-                <button id="start-sharing" class="primary-button wide" type="button">Create private share code</button>
-                <div id="share-active" class="share-active" hidden>
-                    <small>PRIVATE CODE</small><strong id="share-code">——</strong>
-                    <span id="share-expiry"></span>
-                    <button id="stop-sharing" class="danger-button" type="button">Stop sharing now</button>
-                </div>
-            </div>
-            <div id="join-tab" class="share-pane" hidden>
-                <label class="modal-field">Private share code<input id="join-code" maxlength="6" placeholder="A1B2C3"></label>
-                <button id="join-sharing" class="primary-button wide" type="button">Follow approved user</button>
-                <p id="follow-status" class="follow-status">A shared user will appear as a violet marker on the map.</p>
-            </div>
-        </form>
-    </dialog>
+    filtered.forEach(room => {
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    {{ initial_view|default:'3d'|json_script:"initial-view" }}
-    <script src="{% static 'js/vendor/three.min.js' %}"></script>
-    <script src="{% static 'js/vendor/OrbitControls.js' %}"></script>
-    <script src="{% static 'js/navigation.js' %}?v=3"></script>
-    <script src="{% static 'js/webgl_viewer.js' %}?v=4"></script>
-    <script src="{% static 'js/app.js' %}?v=4"></script>
+        const button = document.createElement("button");
+
+        button.className = "room-item";
+        button.textContent = room.name;
+        button.dataset.id = room.id;
+
+        if (selectedRoom?.id === room.id) {
+            button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => selectRoom(room));
+
+        roomList.appendChild(button);
+    });
+
+    if (!filtered.length) {
+        roomList.innerHTML =
+            '<p style="font-size:12px;color:#718096;padding:10px">No rooms found.</p>';
+    }
+}
+
+// Select a room
+function selectRoom(room) {
+
+    selectedRoom = room;
+
+    document.querySelectorAll(".room").forEach(element => {
+        element.classList.remove("selected");
+    });
+
+    const selectedElement = document.getElementById(room.id);
+
+    selectedElement.classList.add("selected");
+
+    selectedName.textContent = room.name;
+    selectedType.textContent = room.type;
+    selectedDescription.textContent =
+        room.name + " is located on the GWCET Ground Floor.";
+
+    selectedStat.textContent = room.name;
+
+    renderRoomList(document.getElementById("searchInput").value);
+
+    showToast(room.name + " selected");
+}
+
+// Make SVG rooms interactive
+rooms.forEach(room => {
+
+    const element = document.getElementById(room.id);
+
+    element.addEventListener("click", () => {
+        selectRoom(room);
+    });
+
+    element.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectRoom(room);
+        }
+    });
+
+    element.setAttribute("tabindex", "0");
+    element.setAttribute("role", "button");
+    element.setAttribute("aria-label", room.name);
+});
+
+// Search
+document.getElementById("searchInput")
+.addEventListener("input", event => {
+
+    renderRoomList(event.target.value);
+
+    const match = rooms.find(room =>
+        room.name.toLowerCase() === event.target.value.toLowerCase()
+    );
+
+    if (match) {
+        selectRoom(match);
+    }
+});
+
+// Simple illustrative route
+document.getElementById("routeButton").addEventListener("click", () => {
+
+    if (!selectedRoom) {
+        showToast("Please select a destination first.");
+        return;
+    }
+
+    const routes = {
+        "room-a101":"M400 590 L400 440 L170 440 L170 175",
+        "room-a102":"M400 590 L400 440 L400 175",
+        "room-a103":"M400 590 L400 440 L630 440 L630 175",
+        "room-computer":"M400 590 L400 440 L147 440 L147 345",
+        "room-library":"M400 590 L400 440 L652 440 L652 345",
+        "room-staff":"M400 590 L400 560 L147 560",
+        "room-physics":"M400 590 L400 440 L652 440 L652 485",
+        "room-reception":"M400 590 L400 560 L350 560",
+        "room-principal":"M400 590 L400 560 L460 560",
+        "room-entrance":"M400 590 L400 575"
+    };
+
+    routePath.setAttribute("d", routes[selectedRoom.id]);
+    showToast("Illustrative route to " + selectedRoom.name);
+});
+
+// Clear route
+document.getElementById("clearRoute").addEventListener("click", () => {
+    routePath.setAttribute("d", "");
+    showToast("Route cleared");
+});
+
+// Floor selector
+document.getElementById("floorSelect").addEventListener("change", event => {
+
+    document.getElementById("floorStat").textContent =
+        event.target.value.replace(" Floor", "");
+
+    showToast(event.target.value + " selected. Add floor-specific map data to switch layouts.");
+});
+
+// Toast message
+function showToast(message) {
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 2500);
+}
+
+// Initialize
+document.getElementById("totalLocations").textContent = rooms.length;
+
+renderRoomList();
+</script>
+
 </body>
 </html>
