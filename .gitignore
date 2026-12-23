@@ -25,6 +25,11 @@ staticfiles/
 .env
 .env.local
 
+# Node / Build artifacts
+node_modules/
+build/
+dist/
+
 # IDE & Editor files
 .vscode/
 .idea/

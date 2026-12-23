@@ -3,5 +3,8 @@ djangorestframework>=3.17,<4
 channels
 daphne
 django-cors-headers
+Pillow
+faker
+websockets
 
 

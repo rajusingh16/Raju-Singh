@@ -7,7 +7,7 @@ private expiring WebSocket location shares.
 
 ## Run on Windows
 
-From `D:\GWCET_livetracker\campus_navigation`:
+From `campus_navigation`:
 
 ```powershell
 .\venv\Scripts\Activate.ps1

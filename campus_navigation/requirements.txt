@@ -3,4 +3,5 @@ djangorestframework==3.17.2
 channels
 daphne
 django-cors-headers
+websockets
 

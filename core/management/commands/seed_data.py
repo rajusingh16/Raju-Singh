@@ -1,4 +1,6 @@
+import os
 import random
+import secrets
 from datetime import date, time, timedelta
 from decimal import Decimal
 
@@ -295,12 +297,15 @@ class Command(BaseCommand):
             ("Mr./Ms.", "ASSISTANT_PROF"),
         ]
 
+        default_user_password = os.environ.get("SEED_DEFAULT_PASSWORD") or secrets.token_urlsafe(12)
+        admin_password = os.environ.get("SEED_ADMIN_PASSWORD") or secrets.token_urlsafe(12)
+
         for i, dept in enumerate(self.departments):
             # HOD
             hod_user = User.objects.create_user(
                 username=f"hod_{dept.short_code.lower()}",
                 email=f"hod.{dept.short_code.lower()}@gwcet.ac.in",
-                password="gwcet123",
+                password=default_user_password,
                 first_name=self.fake.first_name(),
                 last_name=self.fake.last_name(),
                 role=User.Role.HOD,
@@ -325,7 +330,7 @@ class Command(BaseCommand):
                 fac_user = User.objects.create_user(
                     username=f"fac_{dept.short_code.lower()}{j}",
                     email=f"fac.{dept.short_code.lower()}{j}@gwcet.ac.in",
-                    password="gwcet123",
+                    password=default_user_password,
                     first_name=self.fake.first_name(),
                     last_name=self.fake.last_name(),
                     role=User.Role.FACULTY,
@@ -350,7 +355,7 @@ class Command(BaseCommand):
                 stu_user = User.objects.create_user(
                     username=f"stu_{division.semester.batch.batch_code.replace('-','')}_{division.name}_{k:03d}",
                     email=f"stu{student_count}@gwcet.ac.in",
-                    password="gwcet123",
+                    password=default_user_password,
                     first_name=self.fake.first_name(),
                     last_name=self.fake.last_name(),
                     role=User.Role.STUDENT,
@@ -376,7 +381,7 @@ class Command(BaseCommand):
             staff_user = User.objects.create_user(
                 username=f"staff_{i}",
                 email=f"staff{i}@gwcet.ac.in",
-                password="gwcet123",
+                password=default_user_password,
                 first_name=self.fake.first_name(),
                 last_name=self.fake.last_name(),
                 role=User.Role.STAFF,
@@ -392,10 +397,13 @@ class Command(BaseCommand):
         admin_user = User.objects.create_superuser(
             username="admin",
             email="admin@gwcet.ac.in",
-            password="admin123",
+            password=admin_password,
             role=User.Role.ADMIN,
         )
-        self.stdout.write("Created admin user (admin/admin123)")
+        if os.environ.get("SEED_ADMIN_PASSWORD"):
+            self.stdout.write("Created admin user (using SEED_ADMIN_PASSWORD)")
+        else:
+            self.stdout.write("Created admin user with a random password (set SEED_ADMIN_PASSWORD to override)")
 
     def seed_rooms(self):
         room_types_by_floor = {
